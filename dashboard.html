@@ -647,8 +647,9 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
   });
 
   // ---------- Aviso de mesas ----------
-  var DEFAULT_MESA_MSG = "¡Hola {nombre}! Gracias por confirmar tu asistencia a los 60 de Pepe. Tu lugar es en la *mesa {mesa}*.\n\nTe esperamos el sábado 19 de diciembre a las 2:30 pm en la Terraza Casa Verde Azabache. Dress code: semi formal.";
-  var mesaTpl = LS.get("dash60:mesaMsg") || DEFAULT_MESA_MSG;
+  var DEFAULT_MESA_MSG = "¡Hola {nombre}! Gracias por confirmar tu asistencia a los 60 de Pepe. Tu lugar es en la *mesa {mesa}*.\n\nTe esperamos el sábado 19 de diciembre a las 2:30 pm en la Terraza Casa Verde Azabache.";
+  // Quita el dress code de textos guardados antes de este cambio
+  var mesaTpl = (LS.get("dash60:mesaMsg") || "").replace(/\s*Dress code: semi formal\.?/i, "") || DEFAULT_MESA_MSG;
   var queue = null, qi = 0, sentCount = 0;   // lista de ids a avisar en esta sesión de envío
 
   function telMesa(r){ return r.telResp || r.telefono; }
