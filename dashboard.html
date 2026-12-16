@@ -185,6 +185,35 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
 .sent[disabled]{cursor:progress;opacity:.6}
 .opened{display:block;font-size:.72rem;color:var(--accent);margin-top:.15rem;padding-left:38px}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:-.6rem}
+/* Aviso de mesas */
+.mesas{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.15rem;display:flex;flex-direction:column;gap:.9rem;box-shadow:var(--shadow)}
+.mesas-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.8rem 1rem}
+.mesas-head h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:1.45rem;line-height:1.1}
+.mesas-head p{margin:.25rem 0 0;color:var(--muted);font-size:.86rem;max-width:36rem}
+.mesas-stats{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.85rem;color:var(--muted)}
+.mesas-stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.warn-list{font-size:.82rem;color:var(--muted);padding:.65rem .8rem;border-radius:8px;background:var(--pend-bg)}
+.warn-list b{color:var(--ink);font-weight:600}
+.sender{border-top:1px solid var(--line);padding-top:1rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1rem 1.4rem}
+.sender .who-card{display:flex;flex-direction:column;gap:.35rem;min-width:0}
+.sender .step{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.sender .nm{font-family:var(--f-display);font-size:1.6rem;line-height:1.1;overflow-wrap:anywhere}
+.sender .mt{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.85rem;color:var(--muted)}
+.sender .mesa-badge{display:inline-flex;align-items:baseline;gap:.35rem;margin-top:.2rem;padding:.3rem .75rem;border-radius:999px;background:var(--si-bg);color:var(--si);font-weight:600;font-size:.85rem;align-self:flex-start}
+.sender .prog{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:.5rem}
+.sender .prog i{display:block;height:100%;background:var(--si);transition:width .3s ease}
+.sender label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sender textarea{width:100%;min-height:7.5rem;resize:vertical;font:inherit;font-size:.9rem;line-height:1.45;padding:.7rem .8rem;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink)}
+.sender .hint{font-size:.75rem;color:var(--muted)}
+.sender .preview{white-space:pre-wrap;font-size:.88rem;line-height:1.45;padding:.75rem .85rem;border-radius:10px 10px 10px 2px;background:var(--si-bg);color:var(--ink)}
+.sender .acts{display:flex;flex-wrap:wrap;gap:.5rem;grid-column:1 / -1}
+.sender .done-msg{grid-column:1 / -1;text-align:center;padding:1rem;color:var(--muted)}
+.sender .done-msg b{display:block;font-family:var(--f-display);font-weight:400;font-size:1.5rem;color:var(--ink);margin-bottom:.2rem}
+.mesa-tag{display:inline-block;margin-left:.45rem;padding:.05rem .45rem;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);font-size:.72rem;font-weight:600;color:var(--muted);white-space:nowrap}
+@media (max-width:760px){.sender{grid-template-columns:1fr}}
 .chip{
   display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .75rem;border-radius:999px;cursor:pointer;
   border:1px solid var(--line-strong);background:var(--surface);font-size:.8rem;font-weight:500;color:var(--ink);
@@ -302,6 +331,21 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
     </div>
   </div>
 
+  <section class="mesas" id="mesas" aria-labelledby="mesasTitle">
+    <div class="mesas-head">
+      <div>
+        <h2 id="mesasTitle">Aviso de mesas</h2>
+        <p>Escribe la mesa de cada invitado en la columna <b>mesa</b> de Google Sheets y presiona Actualizar. Aquí envías el aviso por WhatsApp a quienes confirmaron, uno tras otro.</p>
+      </div>
+      <button class="btn primary" id="mesasStart" type="button">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.3a6.6 6.6 0 0 0-5.7 10l-.9 3.3 3.4-.9A6.6 6.6 0 1 0 8 1.3Z" opacity=".9"/></svg><span id="mesasStartText">Enviar mesas</span>
+      </button>
+    </div>
+    <div class="mesas-stats" id="mesasStats"></div>
+    <div class="warn-list" id="mesasWarn" hidden></div>
+    <div class="sender" id="sender" hidden aria-live="polite"></div>
+  </section>
+
   <div class="section-head">
     <div>
       <h2>Invitados y ligas</h2>
@@ -356,6 +400,8 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
       ["a13","Compadres Aceves","3317897890",2],["a14","Gabriela Fonseca","3310001112",1]
     ].map(function(r, i){ return { id:r[0], nombre:r[1], telefono:r[2], personas:r[3],
       enviada: i < 11 ? "2026-10-1" + (i % 9) + "T18:00:00Z" : "", abierta: i < 9 ? "2026-10-2" + (i % 9) + "T20:00:00Z" : "" }; });
+    var demoMesas = { a1:"3", a2:"5", a4:"3", a6:"7", a9:"1" };
+    inv.forEach(function(g, i){ g.mesa = demoMesas[g.id] || ""; g.mesaEnviada = g.id === "a1" ? "2026-12-15T19:00:00Z" : ""; });
     var resp = [
       ["a1","si",4,"2026-10-20T19:12:00Z"],["a2","si",2,"2026-10-20T21:40:00Z"],["a3","no",0,"2026-10-21T02:05:00Z"],
       ["a4","si",4,"2026-10-21T15:22:00Z"],["a6","si",2,"2026-10-21T18:03:00Z"],["a8","no",0,"2026-10-22T01:47:00Z"],
@@ -421,7 +467,8 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
                estado: r ? (r.asiste === "si" ? "si" : "no") : "pend", personas: r ? (+r.personas||0) : 0,
                telResp: r ? String(r.telefono||"") : "", fecha: r ? r.fecha : null, enLista:true,
                // Quien ya respondió recibió la liga aunque no se haya marcado
-               enviada: g.enviada || (r ? r.fecha : ""), enviadaManual: !!g.enviada, abierta: g.abierta || "" };
+               enviada: g.enviada || (r ? r.fecha : ""), enviadaManual: !!g.enviada, abierta: g.abierta || "",
+               mesa: String(g.mesa == null ? "" : g.mesa).trim(), mesaEnviada: g.mesaEnviada || "" };
     });
     // Respuestas de ligas genéricas (sin invitado en la lista)
     (data.respuestas || []).forEach(function(r){
@@ -501,6 +548,7 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
 
     renderPanel(g);
     renderTable(rows);
+    renderMesas(rows);
   }
 
   function renderPanel(g){
@@ -526,7 +574,7 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
       body = '<ul class="people">' + list.map(function(r){
         var meta = open === "pend"
           ? prettyTel(r.telefono) + " · " + (!r.id ? "sin liga" : r.abierta ? "abrió la invitación " + dia(r.abierta) : r.enviada ? "enviada " + dia(r.enviada) : "no enviada")
-          : fecha(r.fecha) + (r.telResp ? " · " + prettyTel(r.telResp) : "");
+          : fecha(r.fecha) + (r.telResp ? " · " + prettyTel(r.telResp) : "") + (r.mesa ? " · Mesa " + r.mesa : "");
         var right = open === "si"
           ? '<span class="qty">' + r.personas + '<small>de ' + r.cupo + '</small></span>'
           : open === "no"
@@ -588,7 +636,7 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
         ? '<button class="btn sm" type="button" data-copy="' + esc(r.id) + '">' + copyIcon + 'Copiar liga</button>' +
           '<a class="btn sm wa" target="_blank" rel="noopener" data-wa="' + esc(r.id) + '" href="' + esc(waLink(r, false)) + '">' + waIcon + 'Enviar</a>'
         : '<span class="btn sm" aria-disabled="true" style="opacity:.55;cursor:not-allowed">Falta generar liga</span>';
-      return '<tr><td><b style="font-weight:500">' + esc(r.nombre) + '</b></td><td class="num">' + r.cupo + '<span class="lw">' + (r.cupo === 1 ? " lugar" : " lugares") + '</span></td><td style="font-variant-numeric:tabular-nums;white-space:nowrap">' + esc(prettyTel(r.telefono)) +
+      return '<tr><td><b style="font-weight:500">' + esc(r.nombre) + '</b>' + (r.mesa ? '<span class="mesa-tag">Mesa ' + esc(r.mesa) + '</span>' : '') + '</td><td class="num">' + r.cupo + '<span class="lw">' + (r.cupo === 1 ? " lugar" : " lugares") + '</span></td><td style="font-variant-numeric:tabular-nums;white-space:nowrap">' + esc(prettyTel(r.telefono)) +
         '</td><td><span class="pill ' + cls + '">' + est + '</span></td><td>' + envioCell(r) + '</td><td><div class="acts">' + acts + '</div></td></tr>';
     }).join("");
   }
@@ -597,6 +645,112 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
     var c = e.target.closest("[data-chip]"); if (!c || !data) return;
     filterChip = c.dataset.chip; renderTable(model());
   });
+
+  // ---------- Aviso de mesas ----------
+  var DEFAULT_MESA_MSG = "¡Hola {nombre}! Gracias por confirmar tu asistencia a los 60 de Pepe. Tu lugar es en la *mesa {mesa}*.\n\nTe esperamos el sábado 19 de diciembre a las 2:30 pm en la Terraza Casa Verde Azabache. Dress code: semi formal.";
+  var mesaTpl = LS.get("dash60:mesaMsg") || DEFAULT_MESA_MSG;
+  var queue = null, qi = 0, sentCount = 0;   // lista de ids a avisar en esta sesión de envío
+
+  function telMesa(r){ return r.telResp || r.telefono; }
+  function mesaMsg(r){ return mesaTpl.replace(/\{nombre\}/g, r.nombre).replace(/\{mesa\}/g, r.mesa); }
+  function mesaLink(r){ return "https://wa.me/" + waNumber(telMesa(r)) + "?text=" + encodeURIComponent(mesaMsg(r)); }
+
+  function mesaGroups(rows){
+    var si = rows.filter(function(r){ return r.estado === "si"; });
+    return {
+      listos: si.filter(function(r){ return r.mesa && r.id && !r.mesaEnviada; }),
+      avisados: si.filter(function(r){ return r.mesa && r.mesaEnviada; }),
+      sinMesa: si.filter(function(r){ return !r.mesa; })
+    };
+  }
+
+  function renderMesas(rows){
+    var g = mesaGroups(rows);
+    $("mesasStats").innerHTML =
+      "<span><b>" + fmtN.format(g.avisados.length) + "</b> avisados</span>" +
+      "<span><b>" + fmtN.format(g.listos.length) + "</b> por avisar</span>" +
+      "<span><b>" + fmtN.format(g.sinMesa.length) + "</b> confirmados sin mesa</span>";
+    var btn = $("mesasStart");
+    btn.disabled = !g.listos.length && !queue;
+    $("mesasStartText").textContent = queue ? "Cerrar envío" : g.listos.length ? "Enviar mesas (" + g.listos.length + ")" : "Nada por enviar";
+    var w = $("mesasWarn");
+    w.hidden = !g.sinMesa.length;
+    if (g.sinMesa.length) w.innerHTML = "<b>Sin mesa asignada:</b> " + g.sinMesa.map(function(r){ return esc(r.nombre); }).join(", ") + ". No recibirán aviso hasta que les pongas mesa.";
+    renderSender(rows);
+  }
+
+  function renderSender(rows){
+    var box = $("sender");
+    if (!queue) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var byId = {}; rows.forEach(function(r){ byId[r.id] = r; });
+    // salta a quien ya quedó avisado o ya no está en la lista
+    while (qi < queue.length && (!byId[queue[qi]] || byId[queue[qi]].mesaEnviada || !byId[queue[qi]].mesa)) qi++;
+    var pct = Math.round(qi / queue.length * 100);
+    if (qi >= queue.length) {
+      box.innerHTML = '<div class="done-msg"><b>¡Listo!</b>' + (sentCount ? 'Abriste ' + plural(sentCount, "aviso", "avisos") + ' en WhatsApp. Revisa que cada mensaje se haya enviado.' : 'No se abrió ningún aviso en esta tanda.') + (queue.length - sentCount > 0 && sentCount < queue.length ? ' ' + plural(queue.length - sentCount, "invitado saltado sigue", "invitados saltados siguen") + ' por avisar.' : '') + '</div>' +
+        '<div class="acts"><button class="btn" type="button" data-q="close">Cerrar</button></div>';
+      return;
+    }
+    var r = byId[queue[qi]];
+    box.innerHTML =
+      '<div class="who-card">' +
+        '<span class="step">Invitado ' + (qi + 1) + ' de ' + queue.length + '</span>' +
+        '<span class="nm">' + esc(r.nombre) + '</span>' +
+        '<span class="mt"><span>' + esc(prettyTel(telMesa(r))) + '</span><span>' + plural(r.personas, "persona", "personas") + '</span></span>' +
+        '<span class="mesa-badge">Mesa ' + esc(r.mesa) + '</span>' +
+        '<div class="prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+      '</div>' +
+      '<div class="who-card">' +
+        '<label for="mesaTpl">Mensaje (usa {nombre} y {mesa})</label>' +
+        '<textarea id="mesaTpl">' + esc(mesaTpl) + '</textarea>' +
+        '<span class="hint">Así le llegará:</span>' +
+        '<div class="preview" id="mesaPreview">' + esc(mesaMsg(r)) + '</div>' +
+      '</div>' +
+      '<div class="acts">' +
+        '<a class="btn primary" id="mesaSend" target="_blank" rel="noopener" href="' + esc(mesaLink(r)) + '" data-q="send" data-id="' + esc(r.id) + '">' + waIcon + 'Abrir WhatsApp y seguir</a>' +
+        '<button class="btn" type="button" data-q="skip">Saltar</button>' +
+        '<button class="btn" type="button" data-q="close">Terminar</button>' +
+      '</div>';
+    var t = $("mesaTpl");
+    t.addEventListener("input", function(){
+      mesaTpl = t.value || DEFAULT_MESA_MSG; LS.set("dash60:mesaMsg", t.value);
+      $("mesaPreview").textContent = mesaMsg(r);
+      $("mesaSend").href = mesaLink(r);
+    });
+  }
+
+  $("mesasStart").addEventListener("click", function(){
+    if (!data) return;
+    if (queue) { queue = null; render(); return; }
+    queue = mesaGroups(model()).listos.sort(function(a, b){ return a.nombre.localeCompare(b.nombre, "es"); }).map(function(r){ return r.id; });
+    qi = 0; sentCount = 0; render();
+    setTimeout(function(){ $("mesas").scrollIntoView({ behavior:"smooth", block:"start" }); }, 30);
+  });
+
+  $("sender").addEventListener("click", function(e){
+    var b = e.target.closest("[data-q]"); if (!b) return;
+    var q = b.dataset.q;
+    if (q === "close") { queue = null; render(); return; }
+    if (q === "skip") { qi++; render(); return; }
+    if (q === "send") { var id = b.dataset.id; setTimeout(function(){ qi++; sentCount++; marcarMesa(id, true); }, 0); }   // el enlace abre WhatsApp
+  });
+
+  function marcarMesa(id, valor){
+    var g = (data.invitados || []).filter(function(x){ return String(x.id) === id; })[0]; if (!g) { render(); return; }
+    var antes = g.mesaEnviada;
+    g.mesaEnviada = valor ? new Date().toISOString() : "";
+    render();
+    if (DEMO) return;
+    fetch(API + "?action=mesaEnviada&key=" + encodeURIComponent(LS.get("dash60:key") || "") + "&id=" + encodeURIComponent(id) + "&valor=" + (valor ? 1 : 0))
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j || !j.ok) throw new Error(j && j.error); })
+      .catch(function(){
+        g.mesaEnviada = antes; render();
+        $("errText").innerHTML = "<b>No se pudo guardar que se avisó la mesa a " + esc(g.nombre) + ".</b> Revisa tu conexión; puedes volver a enviarlo desde Enviar mesas.";
+        $("errBanner").hidden = false;
+      });
+  }
 
   // Marca o desmarca la liga como enviada (se guarda en la hoja Invitados)
   function marcarEnviada(id, valor){
@@ -644,7 +798,7 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
   $("download").addEventListener("click", function(){
     if (!data) return;
     var out = { evento: "60 Pepe · 19 de diciembre 2026", generado: new Date().toISOString(), invitados: model().map(function(r){
-      return { id:r.id, nombre:r.nombre, telefono:r.telefono, lugares:r.cupo, estado: r.estado === "si" ? "aceptó" : r.estado === "no" ? "rechazó" : "sin respuesta", personas_confirmadas:r.personas, fecha_respuesta:r.fecha, liga_enviada:r.enviada || null, abrio_invitacion:r.abierta || null };
+      return { id:r.id, nombre:r.nombre, telefono:r.telefono, lugares:r.cupo, estado: r.estado === "si" ? "aceptó" : r.estado === "no" ? "rechazó" : "sin respuesta", personas_confirmadas:r.personas, fecha_respuesta:r.fecha, liga_enviada:r.enviada || null, abrio_invitacion:r.abierta || null, mesa:r.mesa || null, aviso_mesa_enviado:r.mesaEnviada || null };
     }) };
     var blob = new Blob([JSON.stringify(out, null, 2)], { type:"application/json" });
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "confirmaciones-60-pepe.json";
@@ -655,7 +809,7 @@ td .acts{display:flex;gap:.4rem;justify-content:flex-end;flex-wrap:nowrap}
   if (DEMO) $("demoBanner").hidden = false;
   if (!DEMO && !LS.get("dash60:key")) showGate(false);
   else load("first");
-  setInterval(function(){ if (!document.hidden && !$("app").hidden) load("auto"); }, 60000);
+  setInterval(function(){ if (!document.hidden && !$("app").hidden && !queue) load("auto"); }, 60000);   // no refresca a media tanda de avisos
 })();
 </script>
 </body>
